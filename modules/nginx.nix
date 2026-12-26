@@ -175,6 +175,25 @@
             }
           ];
         }
+        {
+          appendHttpConfig =
+            let
+              directives = pkgs.fetchurl {
+                url = "https://d7uri8nf7uskq.cloudfront.net/tools/list-cloudfront-ips"; # https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LocationsOfEdgeServers.html
+                hash = "sha256-5CngEqpDzCcvS9V9+xOoCu6ICvLtww5SGC15ViKag7Y="; # TODO: update it regularly
+                nativeBuildInputs = [ pkgs.jq ];
+                downloadToTemp = true;
+                postFetch = ''
+                  jq -r 'map_values(map("set_real_ip_from \(.);")) | map(join("\n")) | join("\n")' "$downloadedFile" > "$out"
+                '';
+              };
+            in
+            ''
+              # https://news.ycombinator.com/item?id=30570053
+              real_ip_header X-Forwarded-For;
+              include ${directives};
+            '';
+        }
       ];
     };
 }
