@@ -179,12 +179,12 @@
           appendHttpConfig =
             let
               directives = pkgs.fetchurl {
-                url = "https://d7uri8nf7uskq.cloudfront.net/tools/list-cloudfront-ips"; # https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LocationsOfEdgeServers.html
-                hash = "sha256-5CngEqpDzCcvS9V9+xOoCu6ICvLtww5SGC15ViKag7Y="; # TODO: update it regularly
+                url = "https://ip-ranges.amazonaws.com/ip-ranges.json"; # https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LocationsOfEdgeServers.html
+                hash = "sha256-wCFWpBNsP3F3lfQpTjgSh7Eg77PvbuRozSYbed5Z/+M="; # TODO: update it regularly
                 nativeBuildInputs = [ pkgs.jq ];
                 downloadToTemp = true;
                 postFetch = ''
-                  jq -r 'map_values(map("set_real_ip_from \(.);")) | map(join("\n")) | join("\n")' "$downloadedFile" > "$out"
+                  jq -r '.prefixes, .ipv6_prefixes | map(select(.service == "CLOUDFRONT" and .region == "GLOBAL")) | map(.ip_prefix // .ipv6_prefix) | map("set_real_ip_from \(.);") | join("\n")' "$downloadedFile" > "$out"
                 '';
               };
             in
