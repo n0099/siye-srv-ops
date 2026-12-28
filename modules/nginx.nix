@@ -271,7 +271,7 @@
                 mkdir "$out"
                 # https://news.ycombinator.com/item?id=14707674
                 # https://news.ycombinator.com/item?id=43826798
-                dd if=/dev/zero bs=1G count=10 | brotli -9 > "$out/${filename}"
+                yes '<h1>You are receiving this zip bomb as we consider your requesting IP was used by aggressive crawler.</h1>' | head -c 10GiB | brotli -9 > "$out/${filename}"
               '';
             in
             {
