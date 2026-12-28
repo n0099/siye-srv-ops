@@ -222,6 +222,76 @@
             '';
           }
         )
+        {
+          appendHttpConfig = ''
+            geo $ip_blocked_manually {
+                # https://www.abuseipdb.com/check/43.173.173.173
+                43.172.85.0/24 1;
+                43.172.97.0/24 1;
+                43.172.172.0/24 1;
+                43.172.183.0/24 1;
+                43.172.194.0/23 1;
+                43.172.196.0/23 1;
+                43.172.198.0/24 1;
+                43.173.70.0/24 1;
+                43.173.74.0/24 1;
+                43.173.76.0/24 1;
+                43.173.78.0/24 1;
+                43.173.106.0/24 1;
+                43.173.108.0/24 1;
+                43.173.120.0/24 1;
+                43.173.173.0/24 1;
+                43.173.174.0/23 1;
+                43.173.176.0/22 1;
+                43.173.180.0/23 1;
+                43.173.182.0/24 1;
+                # https://www.abuseipdb.com/check/161.120.188.252
+                161.120.161.0/24 1;
+                161.120.163.0/24 1;
+                161.120.171.0/24 1;
+                161.120.172.0/24 1;
+                161.120.174.0/23 1;
+                161.120.177.0/24 1;
+                161.120.178.0/23 1;
+                161.120.180.0/22 1;
+                161.120.184.0/22 1;
+                161.120.188.0/24 1;
+                # https://www.abuseipdb.com/check/84.75.155.77
+                84.75.148.0/24 1;
+                84.75.150.0/24 1;
+                84.75.155.0/24 1;
+                # https://www.abuseipdb.com/check/145.223.131.52
+                145.223.128.0/18 1;
+            }
+          '';
+          virtualHosts."n0099.com" =
+            let
+              filename = "bomb.br";
+              brotliBomb = pkgs.runCommand "brotli-bomb" { nativeBuildInputs = [ pkgs.brotli ]; } ''
+                mkdir "$out"
+                # https://news.ycombinator.com/item?id=14707674
+                # https://news.ycombinator.com/item?id=43826798
+                dd if=/dev/zero bs=1G count=10 | brotli -9 > "$out/${filename}"
+              '';
+            in
+            {
+              extraConfig = ''
+                if ($ip_blocked_manually) {
+                    rewrite . /brotli-bomb; # https://nginx.org/r/try_files cannot be placed in `if` context
+                }
+              '';
+              locations."= /brotli-bomb" = {
+                alias = brotliBomb;
+                tryFiles = "/${filename} =444";
+                extraConfig = ''
+                  internal;
+                  # https://dustri.org/b/serving-a-gzip-bomb-with-caddy.html
+                  add_header Content-Encoding br;
+                  add_header Content-Type text/html;
+                '';
+              };
+            };
+        }
       ];
     };
 }
