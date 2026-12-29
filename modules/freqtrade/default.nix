@@ -153,5 +153,29 @@
             |> lib.mkMerge;
         }
       ];
+      services.nginx =
+        with { inherit (import ../../base/toBeFilled/lib.nix lib) readString; };
+        let
+          container = config.containers.freqtrade;
+          host = container.localAddress;
+          cfg = container.config.services.freqtrade;
+          placeholderPath = ../../toBeFilled/freqtrade;
+          webserver = lib.optionalAttrs (cfg.webserver.enable) {
+            ${placeholderPath + /webserver/domain |> readString}."/" =
+              "${host}:${toString cfg.webserver.listen.port}";
+          };
+          bots =
+            cfg.bot
+            |> lib.filterAttrs (_: config: config.settings ? api_server.listen_port)
+            |> lib.concatMapAttrs (
+              name: config: {
+                ${placeholderPath + /bot/${name}/domain |> readString}."/" =
+                  "${host}:${toString config.settings.api_server.listen_port}";
+              }
+            );
+        in
+        {
+          n0099.proxyPassByUrl = webserver // bots;
+        };
     };
 }

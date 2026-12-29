@@ -32,30 +32,7 @@
                 "/tbm" = "127.0.0.1:3001";
                 "/rc" = config.containers.email.localAddress;
               };
-            }
-            // (
-              with { inherit (import ../base/toBeFilled/lib.nix lib) readString; };
-              let
-                container = config.containers.freqtrade;
-                host = container.localAddress;
-                cfg = container.config.services.freqtrade;
-                placeholderPath = ../toBeFilled/freqtrade;
-                webserverPort = lib.optionalAttrs (cfg.webserver.enable) {
-                  ${placeholderPath + /webserver/domain |> readString}."/" =
-                    "${host}:${toString cfg.webserver.listen.port}";
-                };
-                botPorts =
-                  cfg.bot
-                  |> lib.filterAttrs (_: config: config.settings ? api_server.listen_port)
-                  |> lib.concatMapAttrs (
-                    name: config: {
-                      ${placeholderPath + /bot/${name}/domain |> readString}."/" =
-                        "${host}:${toString config.settings.api_server.listen_port}";
-                    }
-                  );
-              in
-              webserverPort // botPorts
-            );
+            };
           };
         }
         {
