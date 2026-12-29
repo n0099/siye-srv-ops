@@ -197,10 +197,11 @@
         (
           let
             levelHashes = [
-              ""
-              ""
-              ""
-              "sha256-EXG6iAdA8aVIfbE6HvkHBHXaMMJ34efRadPDp8vXjpQ="
+              # TODO: update it regularly
+              "sha256-zWo5WQBsohfR3EQKKRNMD5uMLkNVK9coYYwlswys48Y="
+              "sha256-POfmkhWe6AfhwvM4T9bJX8q0LHyvh9dOQW+l4/Ys1Ik="
+              "sha256-e6UHVPFbJUYwHxw7+AdaF2JkwjF0vk97qrR/o/9wfVw="
+              "sha256-AI2QhIFmSW0Bi1sNGRM7MHe3yz1W5zpMltBajgAyLP4="
             ];
             mkGeo =
               level: hash:
