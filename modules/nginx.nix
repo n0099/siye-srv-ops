@@ -280,6 +280,7 @@
               filename = "bomb.br";
               brotliBomb = pkgs.runCommand "brotli-bomb" { nativeBuildInputs = [ pkgs.brotli ]; } ''
                 mkdir "$out"
+                set +o pipefail # https://github.com/NixOS/nix/issues/3022
                 # https://news.ycombinator.com/item?id=14707674
                 # https://news.ycombinator.com/item?id=43826798
                 yes '<h1>You are receiving this zip bomb as we consider your requesting IP was used by aggressive crawler.</h1>' | head -c 10GiB | brotli -9 > "$out/${filename}"
