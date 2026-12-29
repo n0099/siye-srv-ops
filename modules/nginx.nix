@@ -223,6 +223,7 @@
               ${lib.concatImapStrings (level: hash: ''
                 geo ${mkVar level} {
                   include ${mkGeo level hash};
+                  ${lib.optionalString (level == 1) "delete 172.16.0.0/12;"}
                 }
               '') levelHashes}
             '';
