@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos."containers/freqtrade" =
+  flake.modules.nixos.freqtrade =
     { config, lib, ... }:
 
     {
