@@ -196,30 +196,40 @@
         }
         (
           let
-            geo = pkgs.fetchurl {
-              url = "https://github.com/firehol/blocklist-ipsets/raw/refs/heads/master/firehol_level4.netset";
-              hash = "sha256-EXG6iAdA8aVIfbE6HvkHBHXaMMJ34efRadPDp8vXjpQ=";
-              postFetch = ''
-                sed -i '
-                  /^#/d
-                  s/$/ 1;/
-                ' "$out"
-              '';
-            };
-            var = "$ip_blocked_by_firehol_level4";
+            levelHashes = [
+              ""
+              ""
+              ""
+              "sha256-EXG6iAdA8aVIfbE6HvkHBHXaMMJ34efRadPDp8vXjpQ="
+            ];
+            mkGeo =
+              level: hash:
+              pkgs.fetchurl {
+                url = "https://github.com/firehol/blocklist-ipsets/raw/refs/heads/master/firehol_level${toString level}.netset";
+                inherit hash;
+                postFetch = ''
+                  sed -i '
+                    /^#/d
+                    s/$/ 1;/
+                  ' "$out"
+                '';
+              };
+            mkVar = level: "$ip_blocked_by_firehol_level${toString level}";
           in
           {
             appendHttpConfig = ''
               # https://serverfault.com/questions/687033/nginx-use-geo-module-with-allow-deny-directives/811647#811647;
-              geo ${var} {
-                include ${geo};
-              }
+              ${lib.concatImapStrings (level: hash: ''
+                geo ${mkVar level} {
+                  include ${mkGeo level hash};
+                }
+              '') levelHashes}
             '';
-            virtualHosts."n0099.com".extraConfig = ''
-              if (${var}) {
-                  return 307 https://github.com/firehol/blocklist-ipsets/blob/master/firehol_level4.netset;
+            virtualHosts."n0099.com".extraConfig = lib.concatImapStrings (level: _: ''
+              if (${mkVar level}) {
+                  return 307 https://iplists.firehol.org/?ipset=firehol_level${toString level};
               }
-            '';
+            '') levelHashes;
           }
         )
         {
