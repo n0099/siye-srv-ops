@@ -173,9 +173,13 @@
                   "${host}:${toString config.settings.api_server.listen_port}";
               }
             );
+          proxyPassByUrl = webserver // bots;
         in
         {
-          n0099.proxyPassByUrl = webserver // bots;
+          n0099.proxyPassByUrl = proxyPassByUrl;
+          virtualHosts = lib.mapAttrs (_: _: {
+            locations."/".proxyWebsockets = true; # https://www.freqtrade.io/en/stable/rest-api/#message-websocket
+          }) proxyPassByUrl;
         };
     };
 }

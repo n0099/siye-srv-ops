@@ -126,9 +126,6 @@
                   ]
                 );
               }
-              (lib.genAttrs [ "ft-ws.n0099.com" "ft1.n0099.com" "ft2.n0099.com" ] (_: {
-                locations."/".proxyWebsockets = true; # https://www.freqtrade.io/en/stable/rest-api/#message-websocket
-              }))
             ];
         }
         {
