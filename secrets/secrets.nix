@@ -8,6 +8,4 @@ import ../base/secrets/genSecrets.nix [
   "freqtrade.spot"
   "freqtrade.future-USDT"
   "freqtrade.future-USDC"
-  "x402.nginx"
-  "x402.facilitator"
 ]
