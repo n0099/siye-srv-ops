@@ -1,8 +1,26 @@
 {
-  flake.modules.nixos."containers/x402" =
+  flake.modules.nixos.x402Facilitator =
     { config, lib, ... }:
 
     lib.mkMerge [
+      (
+        let
+          host = config.containers.x402.localAddress;
+          port = 3000;
+        in
+        {
+          services.nginx.virtualHosts."n0099.com".extraConfig = ''
+            js_var $ppc_facilitator_url http://${host}:${toString port};
+          '';
+          containers.x402.config = {
+            networking.firewall.allowedTCPPorts = [ port ];
+            systemd.services.x402-facilitator.environment = {
+              LISTEN_HOST = host;
+              LISTEN_PORT = toString port;
+            };
+          };
+        }
+      )
       {
         containers.x402 = lib.mkMerge [
           {
